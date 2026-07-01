@@ -7,7 +7,7 @@ with **no build step**.
 Everything is grounded in the real trading value chain (domains → areas → activities → lifecycle
 phases → AI use cases → the 10 AI enablers). The "agents" are fully **simulated on the client** —
 convincing streaming reasoning, tool calls and human‑in‑the‑loop approvals — so there is **no
-backend, no API keys and nothing to fail on stage**.
+backend, no API keys, no internet connection required and nothing to fail on stage**.
 
 ---
 
@@ -56,26 +56,17 @@ From this folder, run any static server and open the printed URL:
 python3 -m http.server 8080
 # then open http://localhost:8080
 ```
-(or `npx serve` if you prefer). Your browser needs internet the first time it loads, to fetch
-React from the CDN (see next section).
+(or `npx serve` if you prefer). No internet connection is required — React is bundled into the app.
 
 ---
 
-## The one dependency — and the 2‑minute pre‑demo check
+## Fully self‑contained — works on any network
 
-To stay build‑free, the app loads **React, ReactDOM and htm from `esm.sh`** (a widely‑used ES‑module
-CDN) via an import map in `index.html`. Everything else — the design system, charts, icons,
-animations and the entire app — is self‑contained in this folder.
-
-**Before any live demo, do this once on the demo network/laptop:**
-1. Open the hosted (or local) URL in the browser you'll present with.
-2. Confirm the landing screen appears within a couple of seconds and you can open all three modes.
-
-If a very locked‑down corporate network blocks `esm.sh`, the app shows a friendly message instead
-of a blank page. To eliminate the CDN entirely, the three `https://esm.sh/...` URLs in
-`index.html`'s import map can be swapped for locally‑hosted copies of those libraries (React 18.3.1,
-ReactDOM 18.3.1, htm 3.1.1) placed in a `vendor/` folder — ask your web developer, or just test the
-CDN on the demo network beforehand (it works on the vast majority of networks).
+There are **no external dependencies at runtime**. React 19 and React‑DOM are **bundled locally into
+the `libs/` folder** and served from the same site as everything else, so the demo works on a
+normal network, a locked‑down corporate network, or even fully offline. There is **no CDN that a
+firewall could block** and no pre‑demo network check to worry about — if the page loads at all, the
+whole demo works.
 
 ---
 
@@ -92,9 +83,10 @@ CDN on the demo network beforehand (it works on the vast majority of networks).
 ## How it's structured (for whoever maintains it)
 
 ```
-index.html                 import map + boot splash (edit CDN pins / colours here)
+index.html                 import map (→ ./libs) + boot splash
+libs/                      React 19 + React-DOM bundled locally (no CDN, no network)
 src/
-  html.js                  htm ⇄ React binding (one React instance)
+  html.js                  self-written JSX-in-template-literals engine (bound to React.createElement)
   app.js  main.js  store.js  shell, entry, shared context
   styles/                  hand-written CSS design system (tokens/global/components/animations)
   data/                    ← the grounded source of truth

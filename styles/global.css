@@ -1,0 +1,113 @@
+/* ============================================================================
+   Global reset, base typography, backdrop, boot splash
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;                 /* app manages its own scroll regions */
+}
+
+/* Layered ambient backdrop */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(1200px 620px at 12% -8%, rgba(51,191,245,.14), transparent 60%),
+    radial-gradient(1000px 560px at 92% 4%, rgba(227,0,140,.12), transparent 58%),
+    radial-gradient(1100px 700px at 60% 108%, rgba(107,76,230,.15), transparent 60%),
+    var(--bg-1);
+}
+/* Fine grid texture */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+h1, h2, h3, h4 { color: var(--text-hi); font-weight: 640; letter-spacing: -.01em; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+a { color: var(--c-cyan); text-decoration: none; }
+button { font-family: inherit; }
+code, .mono { font-family: var(--font-mono); font-size: .82em; }
+
+::selection { background: rgba(107,76,230,.4); color: #fff; }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.16) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.26); background-clip: padding-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Gradient text helper */
+.grad-text {
+  background: var(--grad-copilot);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 8s ease infinite;
+}
+
+/* Layout helpers */
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.gap-1 { gap: 6px; } .gap-2 { gap: 10px; } .gap-3 { gap: 16px; } .gap-4 { gap: 24px; }
+.wrap { flex-wrap: wrap; }
+.spacer { flex: 1 1 auto; }
+.center { align-items: center; justify-content: center; }
+.between { justify-content: space-between; }
+.muted { color: var(--text-mid); }
+.faint { color: var(--text-lo); }
+.tiny { font-size: 11px; }
+.sm { font-size: 12.5px; }
+.upper { text-transform: uppercase; letter-spacing: .14em; }
+.nowrap { white-space: nowrap; }
+.hide-scroll { scrollbar-width: none; }
+.hide-scroll::-webkit-scrollbar { display: none; }
+
+/* ---- Boot splash ---- */
+.boot {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  background: var(--bg-1);
+}
+.boot__mark {
+  width: 62px; height: 62px; border-radius: 16px;
+  background: var(--grad-copilot); background-size: 200% 200%;
+  animation: gradientShift 4s ease infinite, float 4s ease-in-out infinite;
+  box-shadow: var(--glow-violet);
+}
+.boot__title { font-size: 20px; font-weight: 650; color: var(--text-hi); letter-spacing: -.01em; }
+.boot__sub { font-size: 13px; color: var(--text-mid); }
+.boot__bar { width: 220px; height: 3px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.08); position: relative; }
+.boot__bar span { position: absolute; inset: 0; width: 50%; background: var(--grad-cool); border-radius: 999px; animation: bootBar 1.3s var(--ease-in-out) infinite; }
+
+/* ---- CDN fallback ---- */
+#cdn-fallback { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg-1); z-index: 9999; }
+.fallback { max-width: 520px; padding: 34px; text-align: center; }
+.fallback h1 { font-size: 22px; margin-bottom: 12px; }
+.fallback p { color: var(--text-mid); font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+.fallback code { color: var(--c-cyan); background: rgba(51,191,245,.1); padding: 1px 6px; border-radius: 5px; }
+
+/* App root scaffold */
+.app { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.app__body { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+.view-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
+.container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 26px; }
