@@ -1,0 +1,8 @@
+# This is a build-free static app — there is nothing to compile or install.
+# Keep the repo clean of local cruft.
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.vscode/
+.idea/

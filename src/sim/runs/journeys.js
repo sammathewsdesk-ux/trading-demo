@@ -1,0 +1,121 @@
+// ============================================================================
+// HERO JOURNEYS — end-to-end scripted agent runs per scenario.
+// Each journey lights up a `path` of value-chain activity ids across the map
+// and plays a multi-agent script (see engine.js step shapes).
+// ============================================================================
+
+const crudeJourneys = [
+  {
+    id: 'crude-lifecycle',
+    name: 'Cargo lifecycle — origination to settlement',
+    icon: 'flow',
+    subtitle: 'Seven agents take a Forties cargo from a market signal to a settled, reconciled trade.',
+    phases: ['pre-trade-intel', 'trading-contract', 'scheduling-logistics', 'risk-mgmt', 'post-trade'],
+    path: ['external-data', 'develop-strategies', 'contracts', 'otc', 'logistics-scheduling', 'credit-risk', 'confirms', 'settlement-invoice', 'position-pnl'],
+    steps: [
+      { type: 'status', text: 'Market Intelligence Agent detected a NW‑Europe crude signal' },
+      { type: 'reason', agent: 'market-intel', text: 'Forties dated differential firmed +7c as North Sea maintenance tightens prompt supply, while TD7 freight softened. A prompt Forties cargo into Rotterdam looks economic against the ARA refining margin.' },
+      { type: 'tool', agent: 'market-intel', tool: 'fetch_market_data', args: { grades: 'Forties, Brent', window: 'prompt' }, result: 'Dated Brent 83.10 · Forties +0.55 · TD7 118 WS', ms: 780 },
+      { type: 'tool', agent: 'market-intel', tool: 'read_satellite_feed', args: { region: 'North Sea terminals' }, result: 'Hound Point storage draw −0.4 Mbbl w/w', ms: 900 },
+      { type: 'handoff', from: 'market-intel', to: 'origination', text: 'Opportunity: prompt Forties cargo, refiner bid firm. Handing to Origination.' },
+      { type: 'reason', agent: 'origination', text: 'Structuring a 600k bbl Suezmax lifting at Dated + 0.55, laycan 12–14 Jul. Helios has firm appetite; I will lock the flat price with an ICE Brent Sep hedge and value the timing optionality.' },
+      { type: 'tool', agent: 'origination', tool: 'run_scenario', args: { legs: 'phys + hedge', shock: '±$2 Brent' }, result: 'Base P&L +$0.41m · worst 1‑day −$0.12m', ms: 1000 },
+      { type: 'tool', agent: 'origination', tool: 'value_optionality', args: { quality: 'Forties', timing: 'laycan' }, result: 'Timing option worth +$0.06/bbl', ms: 720 },
+      { type: 'tool', agent: 'origination', tool: 'check_mandate', args: { book: 'NWE Crude' }, result: 'Within VaR + tenor mandate ✓', ms: 640 },
+      { type: 'handoff', from: 'origination', to: 'execution', text: 'Deal shaped and mandate‑clear. Execute physical + hedge.' },
+      { type: 'approval', agent: 'execution', title: 'Approve cargo + hedge execution', detail: 'Buy 600k bbl Forties @ Dtd + 0.55 from Meridian; sell 600 lots ICE Brent Sep. Estimated day‑1 VaR $286k, notional $49.7m.', options: [{ id: 'approve', label: 'Approve & execute', kind: 'primary' }, { id: 'hold', label: 'Hold for desk head' }] },
+      { type: 'tool', agent: 'execution', tool: 'capture_trade', args: { ref: 'BRT‑24‑0912' }, result: 'Physical cargo booked to NWE Crude', ms: 720 },
+      { type: 'tool', agent: 'execution', tool: 'route_hedge', args: { instrument: 'ICE Brent Sep', lots: 600, side: 'sell' }, result: 'Filled avg 82.44', ms: 820 },
+      { type: 'tool', agent: 'execution', tool: 'sweep_exposure', args: { book: 'NWE Crude' }, result: 'Residual EUR/USD $12k netted', ms: 620 },
+      { type: 'handoff', from: 'execution', to: 'scheduling', text: 'Booked clean. Nominate the vessel and protect laytime.' },
+      { type: 'reason', agent: 'scheduling', text: 'Nominating Aegean Star, laycan 12–14 Jul, load Hound Point → discharge Rotterdam. Optimising the load window to minimise demurrage exposure.' },
+      { type: 'tool', agent: 'scheduling', tool: 'create_nomination', args: { vessel: 'Aegean Star' }, result: 'Nomination sent · terminal confirm pending', ms: 760 },
+      { type: 'tool', agent: 'scheduling', tool: 'optimise_laytime', args: { laycan: '12–14 Jul' }, result: 'Best load 13 Jul 06:00 · demurrage risk low', ms: 780 },
+      { type: 'handoff', from: 'scheduling', to: 'risk-credit', text: 'Cargo scheduled — recheck limits and counterparty credit.' },
+      { type: 'reason', agent: 'risk-credit', text: 'Post‑trade VaR falls to $286k as the hedge offsets flat price; Helios credit A− with $8.2m headroom remaining after this cargo.' },
+      { type: 'tool', agent: 'risk-credit', tool: 'compute_var', args: { book: 'NWE Crude' }, result: '1d 95% VaR $286k (−4% vs pre‑trade)', ms: 820 },
+      { type: 'tool', agent: 'risk-credit', tool: 'score_credit', args: { cp: 'Helios Refining SA' }, result: 'A− · PD 0.4% · headroom $8.2m', ms: 700 },
+      { type: 'handoff', from: 'risk-credit', to: 'settlement', text: 'All within limits. Prepare confirms and settlement.' },
+      { type: 'tool', agent: 'settlement', tool: 'verify_invoice', args: { ref: 'BRT‑24‑0912' }, result: 'Invoice matches contract + actuals (599,940 bbl)', ms: 860 },
+      { type: 'tool', agent: 'settlement', tool: 'reconcile_statement', args: { broker: 'ICE' }, result: 'Broker statement reconciled · 0 breaks', ms: 760 },
+      { type: 'output', agent: 'settlement', text: 'Cargo BRT‑24‑0912 complete. Physical delivered 599,940 bbl, hedge settled, net desk P&L +$0.39m — straight‑through with zero manual breaks and a full audit trail.' },
+    ],
+  },
+  {
+    id: 'crude-risk',
+    name: 'Real‑time risk & credit guardrails',
+    icon: 'shield',
+    subtitle: 'Risk, credit and compliance agents keep the book inside every limit — continuously.',
+    phases: ['risk-mgmt', 'post-trade'],
+    path: ['market-risk', 'credit-risk', 'position-pnl', 'compliance-reporting', 'risk-market-data'],
+    steps: [
+      { type: 'status', text: 'Risk & Credit Agent — continuous oversight cycle' },
+      { type: 'reason', agent: 'risk-credit', text: 'Brent rallied $0.46 intraday. Re‑running VaR and greeks across NWE Crude; the Forties cargo hedge is holding the flat‑price exposure near flat.' },
+      { type: 'tool', agent: 'risk-credit', tool: 'compute_var', args: { book: 'NWE Crude', conf: '95%' }, result: 'VaR $286k · limit $500k · 57% utilised', ms: 820 },
+      { type: 'tool', agent: 'risk-credit', tool: 'check_limits', args: { scope: 'desk' }, result: 'All limits green · nearest 71% (freight)', ms: 700 },
+      { type: 'tool', agent: 'risk-credit', tool: 'score_credit', args: { cp: 'Meridian Trading' }, result: 'BBB+ · exposure 54% of line — watch', ms: 760 },
+      { type: 'reason', agent: 'risk-credit', text: 'Meridian is at 54% of its credit line and drifting. Flagging to Compliance to confirm no concentration or mandate breach before the next lifting.' },
+      { type: 'handoff', from: 'risk-credit', to: 'compliance', text: 'Counterparty concentration rising — please screen.' },
+      { type: 'tool', agent: 'compliance', tool: 'screen_trade', args: { ref: 'BRT‑24‑0912' }, result: 'No mandate / sanctions / market‑abuse flags', ms: 820 },
+      { type: 'tool', agent: 'compliance', tool: 'surveil_comms', args: { desk: 'NWE Crude' }, result: 'Comms clean · 0 alerts', ms: 700 },
+      { type: 'output', agent: 'risk-credit', text: 'Book healthy: VaR 57% utilised, all limits green, one credit line to watch (Meridian 54%). Live commentary posted to the desk and risk committee feed.' },
+    ],
+  },
+];
+
+const gasJourneys = [
+  {
+    id: 'gas-lifecycle',
+    name: 'LNG cargo lifecycle — sale to settlement',
+    icon: 'flow',
+    subtitle: 'A DES LNG cargo priced on TTF is shaped, hedged, scheduled to regas and settled by agents.',
+    phases: ['pre-trade-intel', 'trading-contract', 'scheduling-logistics', 'risk-mgmt', 'post-trade'],
+    path: ['external-data', 'develop-strategies', 'contracts', 'otc', 'logistics-scheduling', 'credit-risk', 'confirms', 'settlement-invoice', 'position-pnl'],
+    steps: [
+      { type: 'status', text: 'Market Intelligence Agent flagged a NW‑Europe gas tightening' },
+      { type: 'reason', agent: 'market-intel', text: 'A colder NW‑Europe weather revision lifted TTF €1.10; JKM held, so the Atlantic vs Pacific arb still favours delivering the prompt cargo DES into Gate rather than diverting East.' },
+      { type: 'tool', agent: 'market-intel', tool: 'forecast_curve', args: { hub: 'TTF', horizon: 'M+1' }, result: 'TTF M+1 34.20 (+1.10) · cold risk skew', ms: 820 },
+      { type: 'tool', agent: 'market-intel', tool: 'summarise_news', args: { topic: 'NW Europe weather / gas' }, result: '3 sources · demand revised +4% w/w', ms: 760 },
+      { type: 'handoff', from: 'market-intel', to: 'origination', text: 'Deliver DES into Gate; hedge on TTF. Over to Origination.' },
+      { type: 'reason', agent: 'origination', text: 'Selling the 3.4 TBtu cargo to Aurora at TTF M+1 − 0.35, and buying 340 lots TTF Aug to lock the sale price. Checking regas slot optionality at Gate for 18–20 Jul.' },
+      { type: 'tool', agent: 'origination', tool: 'value_optionality', args: { slot: 'Gate 18–20 Jul' }, result: 'Regas timing option +€0.09/MWh', ms: 720 },
+      { type: 'tool', agent: 'origination', tool: 'check_mandate', args: { book: 'NWE Gas' }, result: 'Within VaR + tenor mandate ✓', ms: 640 },
+      { type: 'handoff', from: 'origination', to: 'execution', text: 'Shaped and mandate‑clear. Execute sale + hedge.' },
+      { type: 'approval', agent: 'execution', title: 'Approve LNG sale + TTF hedge', detail: 'Sell 3.4 TBtu DES to Aurora @ TTF M+1 − 0.35; buy 340 lots TTF Aug. Estimated day‑1 VaR €511k, notional €34.0m.', options: [{ id: 'approve', label: 'Approve & execute', kind: 'primary' }, { id: 'hold', label: 'Hold for desk head' }] },
+      { type: 'tool', agent: 'execution', tool: 'capture_trade', args: { ref: 'LNG‑24‑0455' }, result: 'Physical cargo sale booked to NWE Gas', ms: 720 },
+      { type: 'tool', agent: 'execution', tool: 'route_hedge', args: { instrument: 'TTF Aug', lots: 340, side: 'buy' }, result: 'Filled avg 34.20', ms: 820 },
+      { type: 'handoff', from: 'execution', to: 'scheduling', text: 'Booked. Confirm the regas slot and vessel schedule.' },
+      { type: 'reason', agent: 'scheduling', text: 'Locking LNG Aurora, discharge Gate LNG 19 Jul; the 19 Jul regas slot is the cheapest and avoids send‑out imbalance charges.' },
+      { type: 'tool', agent: 'scheduling', tool: 'create_nomination', args: { terminal: 'Gate LNG', date: '19 Jul' }, result: 'Regas slot 19 Jul confirmed', ms: 800 },
+      { type: 'tool', agent: 'scheduling', tool: 'optimise_laytime', args: { window: '18–20 Jul' }, result: 'Discharge 19 Jul 08:00 · demurrage risk low', ms: 760 },
+      { type: 'handoff', from: 'scheduling', to: 'risk-credit', text: 'Scheduled — recheck limits and Aurora credit.' },
+      { type: 'tool', agent: 'risk-credit', tool: 'compute_var', args: { book: 'NWE Gas' }, result: '1d 95% VaR €511k · limit €750k', ms: 820 },
+      { type: 'tool', agent: 'risk-credit', tool: 'score_credit', args: { cp: 'Aurora Energía' }, result: 'A · headroom €12.5m', ms: 700 },
+      { type: 'handoff', from: 'risk-credit', to: 'settlement', text: 'Within limits. Prepare confirms and settlement.' },
+      { type: 'tool', agent: 'settlement', tool: 'verify_invoice', args: { ref: 'LNG‑24‑0455' }, result: 'Invoice matches contract + delivered MMBtu', ms: 860 },
+      { type: 'tool', agent: 'settlement', tool: 'reconcile_statement', args: { venue: 'ICE Endex' }, result: 'Statement reconciled · 0 breaks', ms: 760 },
+      { type: 'output', agent: 'settlement', text: 'Cargo LNG‑24‑0455 complete. Delivered 3.4 TBtu DES to Gate, hedge settled, net desk P&L +€0.61m — straight‑through with a full audit trail.' },
+    ],
+  },
+  {
+    id: 'gas-scheduling',
+    name: 'Scheduling & regas optimisation',
+    icon: 'ship',
+    subtitle: 'The logistics agent optimises the regas slot, send‑out and imbalance in real time.',
+    phases: ['scheduling-logistics'],
+    path: ['logistics-scheduling', 'actuals', 'washout', 'margining-phys'],
+    steps: [
+      { type: 'status', text: 'Scheduling & Logistics Agent — regas optimisation cycle' },
+      { type: 'reason', agent: 'scheduling', text: 'Gate has two candidate slots (18 & 19 Jul). Weighing send‑out profile, grid imbalance prices and demurrage: 19 Jul minimises total cost.' },
+      { type: 'tool', agent: 'scheduling', tool: 'optimise_laytime', args: { slots: '18 & 19 Jul' }, result: '19 Jul cheaper by €118k (imbalance + demurrage)', ms: 900 },
+      { type: 'tool', agent: 'scheduling', tool: 'track_vessel', args: { vessel: 'LNG Aurora' }, result: 'ETA Gate 19 Jul 06:40 · on track', ms: 720 },
+      { type: 'tool', agent: 'scheduling', tool: 'extract_docs', args: { doc: 'Bill of Lading' }, result: 'BL fields extracted & mapped · 172,940 m³', ms: 800 },
+      { type: 'reason', agent: 'scheduling', text: 'Send‑out ramp set to match nominated grid deliveries; residual imbalance is within tolerance, so no penalty exposure.' },
+      { type: 'output', agent: 'scheduling', text: 'Regas locked for 19 Jul 08:00, send‑out ramped to grid noms, €118k of avoidable cost removed and BL data auto‑captured for settlement.' },
+    ],
+  },
+];
+
+export function getJourneys(scenarioId) {
+  return scenarioId === 'gas' ? gasJourneys : crudeJourneys;
+}

@@ -1,0 +1,92 @@
+/* ============================================================================
+   Design tokens — Microsoft / Copilot aesthetic
+   Deep near-black canvas, glass surfaces, signature Copilot gradient.
+   ========================================================================== */
+:root {
+  /* ---- Canvas / surfaces ---- */
+  --bg-0: #07070b;          /* deepest backdrop */
+  --bg-1: #0b0b12;          /* app background */
+  --bg-2: #10111a;          /* raised background */
+  --bg-3: #161824;          /* cards / panels */
+
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-strong: rgba(255, 255, 255, 0.075);
+  --glass-hi: rgba(255, 255, 255, 0.11);
+  --stroke: rgba(255, 255, 255, 0.09);
+  --stroke-hi: rgba(255, 255, 255, 0.16);
+  --stroke-soft: rgba(255, 255, 255, 0.055);
+
+  /* ---- Text ---- */
+  --text-hi: #f5f6fa;
+  --text: #cdd0dc;
+  --text-mid: #9a9fb2;
+  --text-lo: #6b7089;
+  --text-faint: #474c63;
+
+  /* ---- Copilot signature gradient stops ---- */
+  --c-teal: #17e1c5;
+  --c-cyan: #33bff5;
+  --c-blue: #2f7bff;
+  --c-indigo: #6b4ce6;
+  --c-violet: #9a4dff;
+  --c-magenta: #e3008c;
+  --c-pink: #ff5ccb;
+
+  --grad-copilot: linear-gradient(115deg, #17e1c5 0%, #33bff5 32%, #6b4ce6 66%, #e3008c 100%);
+  --grad-copilot-soft: linear-gradient(115deg, rgba(23,225,197,.9), rgba(51,191,245,.9), rgba(107,76,230,.9), rgba(227,0,140,.9));
+  --grad-cool: linear-gradient(120deg, #17e1c5, #33bff5, #6b4ce6);
+  --grad-warm: linear-gradient(120deg, #6b4ce6, #9a4dff, #e3008c);
+
+  /* ---- Domain accents (Image 1) ---- */
+  --dom-market: #33bff5;    /* Market Analysis — blue */
+  --dom-market-2: #1787c9;
+  --dom-front: #c23a97;     /* Front-Office — magenta/purple */
+  --dom-front-2: #8a2bb0;
+  --dom-risk: #2fbf9b;      /* Risk & Compliance — teal-green */
+  --dom-risk-2: #5b57e0;
+
+  /* ---- Semantic ---- */
+  --ok: #34d399;
+  --ok-dim: rgba(52, 211, 153, .14);
+  --warn: #f9b64e;
+  --warn-dim: rgba(249, 182, 78, .14);
+  --danger: #ff5d73;
+  --danger-dim: rgba(255, 93, 115, .14);
+  --info: #33bff5;
+  --info-dim: rgba(51, 191, 245, .14);
+  --up: #35e0a1;
+  --down: #ff6b81;
+
+  /* ---- Radii ---- */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* ---- Shadows / glows ---- */
+  --sh-1: 0 2px 8px rgba(0,0,0,.35);
+  --sh-2: 0 10px 30px rgba(0,0,0,.45);
+  --sh-3: 0 24px 70px rgba(0,0,0,.55);
+  --glow-cyan: 0 0 0 1px rgba(51,191,245,.35), 0 0 32px rgba(51,191,245,.25);
+  --glow-violet: 0 0 0 1px rgba(107,76,230,.4), 0 0 34px rgba(107,76,230,.28);
+  --glow-magenta: 0 0 0 1px rgba(227,0,140,.4), 0 0 34px rgba(227,0,140,.26);
+
+  /* ---- Type ---- */
+  --font: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui,
+          -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "SF Mono", "JetBrains Mono", ui-monospace, "Consolas", monospace;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, .05, .36, 1);
+  --dur-1: .16s;
+  --dur-2: .28s;
+  --dur-3: .5s;
+
+  /* ---- Layout ---- */
+  --topbar-h: 62px;
+  --maxw: 1440px;
+}
